@@ -1,0 +1,283 @@
+[
+  {
+    "id": "r19-01",
+    "round": "framework",
+    "framework": "react",
+    "topic": "React 19",
+    "kind": "concept",
+    "prompt": "What changed in React 19 for forms and mutations? Walk me through Actions, useActionState, useFormStatus and useOptimistic.",
+    "rubric": "Actions are async functions run inside transitions, giving pending state automatically. useActionState returns state, a dispatch action and isPending. useFormStatus reads the parent form's pending state without prop drilling. useOptimistic shows the expected result immediately and reverts if the action fails. Senior signal: error handling and rollback, and when a data library such as TanStack Query is still the better fit."
+  },
+  {
+    "id": "r19-02",
+    "round": "framework",
+    "framework": "react",
+    "topic": "React Server Components",
+    "kind": "concept",
+    "prompt": "Explain React Server Components. How are they different from client components and from classic server-side rendering?",
+    "rubric": "Server components run only on the server, ship no JavaScript, and cannot use state, effects or browser APIs. The 'use client' directive marks the boundary; props crossing it must be serializable. SSR still renders client components to HTML, which then hydrates. Benefits: data fetching next to the data, smaller bundles. Trade-offs: mental model, caching complexity, framework coupling (Next.js App Router)."
+  },
+  {
+    "id": "r19-03",
+    "round": "framework",
+    "framework": "react",
+    "topic": "React Compiler",
+    "kind": "concept",
+    "prompt": "What does the React Compiler do, and how does it change the way you use useMemo, useCallback and React.memo?",
+    "rubric": "It memoizes components and values automatically at build time, so most manual useMemo, useCallback and memo calls become unnecessary. It relies on the Rules of React (pure render, no mutation of props or state); code that breaks them is skipped. Manual memoization can still matter for effect dependency identity or third-party APIs. Adoption: incremental, with the ESLint plugin to surface violations; measure with the Profiler."
+  },
+  {
+    "id": "r19-04",
+    "round": "framework",
+    "framework": "react",
+    "topic": "SSR and hydration",
+    "kind": "debugging",
+    "prompt": "Your Next.js page logs a hydration mismatch error in production. How do you find and fix the cause?",
+    "rubric": "Hydration expects the client's first render to match the server HTML. Common causes: Date.now, random values, locale or timezone formatting, reading window or localStorage during render, invalid HTML nesting, browser extensions. Fixes: deterministic data from the server, move client-only values into an effect or a client-only component, suppressHydrationWarning only for unavoidable text such as timestamps. Mention streaming SSR with Suspense and selective hydration."
+  },
+  {
+    "id": "r19-05",
+    "round": "framework",
+    "framework": "react",
+    "topic": "Concurrent rendering",
+    "kind": "concept",
+    "prompt": "When would you use useTransition or useDeferredValue? Give a practical example.",
+    "rubric": "Both mark updates as non-urgent so React can interrupt the rendering to keep input responsive. Example: filtering a large list while typing; the input stays urgent and the list update is a transition, with isPending for feedback. useDeferredValue defers a value you do not own. Neither replaces debouncing network requests. Relates to INP."
+  },
+  {
+    "id": "r19-06",
+    "round": "framework",
+    "framework": "react",
+    "topic": "State architecture",
+    "kind": "concept",
+    "prompt": "How do you decide where state lives in a large React application: local state, context, the URL, a server cache, or a global store?",
+    "rubric": "Separate server state (TanStack Query, SWR, RSC) from client UI state. Keep state as local as possible and lift only when needed. Use the URL for shareable state such as filters and pagination. Context suits low-frequency values; frequent updates re-render every consumer, so split contexts or use a selector-based store such as Zustand or Redux Toolkit. Senior signal: explains the trade-offs with an example from their own work."
+  },
+  {
+    "id": "vue-x-01",
+    "round": "framework",
+    "framework": "vue",
+    "topic": "Vue 3.5 and newer",
+    "kind": "concept",
+    "prompt": "What changed in recent Vue 3 releases that affects how you write components? For example reactive props destructure, defineModel and useTemplateRef.",
+    "rubric": "Reactive props destructure keeps reactivity when destructuring defineProps and allows default values. defineModel simplifies two-way binding with v-model. useTemplateRef gives typed template refs. Awareness of Vapor mode (compiling without a virtual DOM) as an emerging direction. Senior signal: knows the migration and compatibility implications."
+  },
+  {
+    "id": "vue-x-02",
+    "round": "framework",
+    "framework": "vue",
+    "topic": "Nuxt and SSR",
+    "kind": "concept",
+    "prompt": "How does data fetching work with server-side rendering in Nuxt, and how do you avoid fetching the same data twice?",
+    "rubric": "useFetch and useAsyncData run on the server, serialize the result into the payload and reuse it on hydration instead of refetching. Keys for deduplication and caching. Client-only code in onMounted or ClientOnly. Error and pending states, lazy fetching, and refresh. Hydration mismatch causes."
+  },
+  {
+    "id": "vue-x-03",
+    "round": "framework",
+    "framework": "vue",
+    "topic": "State architecture",
+    "kind": "concept",
+    "prompt": "When do you reach for Pinia versus a composable versus provide and inject for shared state in Vue?",
+    "rubric": "Composables share logic, and state too when defined at module scope (a deliberate singleton). provide and inject scope state to a subtree, such as a form or a tabs group. Pinia is for app-wide state with devtools, SSR safety and plugins. storeToRefs for destructuring. Separate server state from UI state."
+  },
+  {
+    "id": "css-01",
+    "round": "browser",
+    "topic": "CSS architecture",
+    "kind": "concept",
+    "prompt": "Explain the CSS cascade, specificity and cascade layers. How do you keep CSS maintainable in a large codebase?",
+    "rubric": "Cascade order: origin and importance, then layers, specificity, then source order. @layer lets you order resets, the design system and overrides without specificity wars. Approaches: CSS modules, utility CSS such as Tailwind, CSS-in-JS and its runtime cost with server components. Design tokens as custom properties. Senior signal: picks an approach for team scale and explains the trade-off."
+  },
+  {
+    "id": "css-02",
+    "round": "browser",
+    "topic": "Layout",
+    "kind": "concept",
+    "prompt": "When do you use Flexbox versus Grid? How would you build a responsive card grid without any media queries?",
+    "rubric": "Flexbox is one-dimensional and content-driven; Grid is two-dimensional and layout-driven. Responsive grid: grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)) with gap. Mention container queries for component-level responsiveness, and clamp() for fluid sizing."
+  },
+  {
+    "id": "css-03",
+    "round": "browser",
+    "topic": "Stacking context",
+    "kind": "debugging",
+    "prompt": "A modal renders behind the sticky header even though the modal has z-index 9999. How do you debug and fix it?",
+    "rubric": "z-index only competes within the same stacking context. An ancestor with transform, opacity below 1, filter, or position plus z-index creates a new context and traps the modal. Fixes: render the modal in a portal at the body level, or the native dialog element with showModal (top layer), use isolation: isolate deliberately, and keep a z-index scale in tokens."
+  },
+  {
+    "id": "css-04",
+    "round": "browser",
+    "topic": "Rendering pipeline",
+    "kind": "concept",
+    "prompt": "Walk me through the browser rendering pipeline. Which CSS changes trigger layout, paint or only compositing, and how do you get a smooth 60 frames per second animation?",
+    "rubric": "Pipeline: style, layout, paint, composite. Width, height and top trigger layout; color triggers paint; transform and opacity can stay on the compositor. Animate transform and opacity, use will-change sparingly, avoid layout thrashing by batching reads and writes, requestAnimationFrame, and content-visibility for long pages. Verify in the Performance panel."
+  },
+  {
+    "id": "a11y-01",
+    "round": "browser",
+    "topic": "Accessibility",
+    "kind": "concept",
+    "prompt": "How would you make a custom autocomplete or combobox accessible?",
+    "rubric": "role combobox on the input with aria-expanded, aria-controls and aria-autocomplete; a listbox with option roles; aria-activedescendant for the highlighted option so focus stays in the input. Keyboard: arrows, Enter, Escape, Home and End. Announce result counts through a polite live region. Visible focus. Prefer a tested headless library such as React Aria or Radix, and test with a screen reader."
+  },
+  {
+    "id": "a11y-02",
+    "round": "browser",
+    "topic": "Accessibility",
+    "kind": "concept",
+    "prompt": "How do you manage focus in a single-page app, both on route changes and when opening and closing a modal?",
+    "rubric": "On route change, move focus to the new page heading or main region and announce the title; otherwise screen reader users stay on the old link. Modal: move focus inside on open, trap it, close on Escape, restore focus to the trigger on close, and make the background inert. The native dialog element with showModal handles much of this."
+  },
+  {
+    "id": "a11y-03",
+    "round": "browser",
+    "topic": "Accessibility",
+    "kind": "concept",
+    "prompt": "When does adding ARIA make accessibility worse? Give examples.",
+    "rubric": "First rule of ARIA: use native HTML first. Examples: role button on a div without keyboard support, an aria-label that does not contain the visible text (fails WCAG 2.5.3, label in name), aria-hidden on focusable elements, redundant roles, and live regions that spam announcements. ARIA changes semantics only, not behavior."
+  },
+  {
+    "id": "a11y-04",
+    "round": "browser",
+    "topic": "Accessibility process",
+    "kind": "concept",
+    "prompt": "How do you build accessibility into a team's process rather than fixing it at the end? Which standards do you target?",
+    "rubric": "Target WCAG 2.2 AA, which adds criteria such as focus not obscured, target size and dragging alternatives. The European Accessibility Act has applied since June 2025 to many consumer products in the EU. Process: accessible components in the design system, contrast in tokens, axe or Lighthouse in CI (automated checks catch only part of the issues), manual keyboard and screen reader testing, accessibility in the definition of done."
+  },
+  {
+    "id": "sec-01",
+    "round": "browser",
+    "topic": "Security",
+    "kind": "concept",
+    "prompt": "How does a Content Security Policy mitigate cross-site scripting, and how would you roll one out on an existing app?",
+    "rubric": "CSP restricts where scripts and other resources can load from and blocks inline scripts. Use nonces or hashes with strict-dynamic. Roll out with Content-Security-Policy-Report-Only first, collect reports, then enforce. Pair with output encoding, sanitizing any HTML set through dangerouslySetInnerHTML or v-html (DOMPurify), and Trusted Types."
+  },
+  {
+    "id": "sec-02",
+    "round": "browser",
+    "topic": "Security",
+    "kind": "concept",
+    "prompt": "Where should a single-page app store authentication tokens, and why?",
+    "rubric": "localStorage is readable by any script, so XSS can steal tokens. Prefer httpOnly, Secure, SameSite cookies, which need CSRF protection (SameSite plus CSRF tokens for unsafe methods). Short-lived access tokens, refresh token rotation, and the backend-for-frontend pattern that keeps tokens off the browser entirely. Trade-offs for cross-site APIs."
+  },
+  {
+    "id": "render-01",
+    "round": "browser",
+    "topic": "Rendering strategies",
+    "kind": "concept",
+    "prompt": "Compare client-side rendering, server-side rendering, static generation, incremental regeneration and streaming. Which would you pick for a marketing site, a logged-in dashboard and an e-commerce product page?",
+    "rubric": "Marketing site: static generation with a CDN. Dashboard: CSR or SSR shell with client data fetching; SEO does not matter, interactivity does. Product page: SSR or ISR for SEO and LCP, streaming with Suspense for slow sections, client islands for the cart. Discuss TTFB versus LCP, hydration cost, caching and personalization."
+  },
+  {
+    "id": "build-01",
+    "round": "browser",
+    "topic": "Build tooling",
+    "kind": "concept",
+    "prompt": "Why are tools like Vite much faster in development than a classic Webpack setup? What changes in the production build?",
+    "rubric": "The dev server serves native ES modules on demand instead of bundling first, and pre-bundles dependencies with esbuild; hot module replacement is scoped to changed modules. Production still bundles (Rollup or Rolldown) for fewer requests, tree shaking, code splitting and minification. Trade-offs: dev and prod differences, plugin ecosystem, migration effort."
+  },
+  {
+    "id": "sd-x-01",
+    "round": "system_design",
+    "topic": "News feed",
+    "kind": "design",
+    "prompt": "Design the frontend for a social media news feed with infinite scrolling, likes and comments.",
+    "rubric": "RADIO. Requirements: feed types, media, real-time needs, devices. Architecture: feed list, post component, client store, API layer. Data model: normalized posts and users, cursor pagination. Interface: feed endpoint with cursor and page size, like mutation. Optimizations: virtualization, image lazy loading with reserved dimensions, prefetching the next page, optimistic likes with rollback, stale-while-revalidate, accessibility of an infinite feed (feed role, keyboard), SSR for the first page."
+  },
+  {
+    "id": "sd-x-02",
+    "round": "system_design",
+    "topic": "Micro-frontends",
+    "kind": "design",
+    "prompt": "Several teams need to ship independently into one large web product. Design the frontend architecture. Would you use micro-frontends?",
+    "rubric": "Options: monorepo with shared packages, build-time composition, runtime composition with Module Federation, or iframes. Concerns: shared dependency versions (one React), design system, routing ownership, cross-app communication, auth, independent deploys and rollback, performance cost of duplicate code. Senior signal: says when not to use micro-frontends (organizational problem versus technical one)."
+  },
+  {
+    "id": "sd-x-03",
+    "round": "system_design",
+    "topic": "AI chat interface",
+    "kind": "design",
+    "prompt": "Design the frontend for an AI chat assistant that streams responses token by token.",
+    "rubric": "Streaming with server-sent events or fetch readable streams; incremental markdown and code rendering without re-parsing the whole message; stop and regenerate (AbortController); retries and partial failures; conversation list and persistence; optimistic user messages; scroll anchoring; rendering performance for long threads (virtualization); accessibility with live regions that do not over-announce; rate limits and error states; file uploads."
+  },
+  {
+    "id": "sd-x-04",
+    "round": "system_design",
+    "topic": "File upload",
+    "kind": "design",
+    "prompt": "Design a file uploader that handles large files, shows progress, and survives a flaky network or a page refresh.",
+    "rubric": "Chunked or multipart uploads to pre-signed URLs, per-chunk retry with backoff, resume by asking the server which chunks exist, concurrency limit for chunks, progress aggregation, cancel with AbortController, hashing for deduplication in a Web Worker, persistence of upload state in IndexedDB to resume after refresh, previews, validation, and accessible progress announcements."
+  },
+  {
+    "id": "sd-x-05",
+    "round": "system_design",
+    "topic": "Offline-first app",
+    "kind": "design",
+    "prompt": "Design an offline-first notes application that syncs across devices.",
+    "rubric": "Service worker for app shell caching, IndexedDB as the local source of truth, an outbox queue of mutations, background sync when online, conflict resolution (last write wins versus merge or CRDTs), sync status in the UI, storage quotas and eviction, and versioned schema migrations."
+  },
+  {
+    "id": "beh-01",
+    "round": "behavioral",
+    "topic": "Technical leadership",
+    "kind": "behavioral",
+    "prompt": "Walk me through the most technically challenging frontend project you led in the last two years.",
+    "rubric": "STAR structure. Clear scope and constraints, the candidate's own decisions (I, not only we), alternatives considered and trade-offs, measurable outcome (performance numbers, conversion, incidents), and what they would do differently. Probe for depth on one technical decision."
+  },
+  {
+    "id": "beh-02",
+    "round": "behavioral",
+    "topic": "Cross-functional collaboration",
+    "kind": "behavioral",
+    "prompt": "Tell me about a time you disagreed with a product manager or designer about a user interface decision. What happened?",
+    "rubric": "Understands the other person's goals, brings evidence (user data, accessibility, performance, effort), proposes alternatives, disagrees and commits when needed, and keeps the relationship healthy. Red flags: blaming, winning the argument as the goal."
+  },
+  {
+    "id": "beh-03",
+    "round": "behavioral",
+    "topic": "Tech debt and migrations",
+    "kind": "behavioral",
+    "prompt": "Tell me about a time you convinced leadership to invest in tech debt or a migration, for example to TypeScript, hooks, or a new build tool.",
+    "rubric": "Frames the case in business terms (delivery speed, incidents, risk, hiring), proposes an incremental plan rather than a rewrite, defines success metrics, reports progress. Senior signal: knew what not to migrate."
+  },
+  {
+    "id": "beh-04",
+    "round": "behavioral",
+    "topic": "Mentoring",
+    "kind": "behavioral",
+    "prompt": "Tell me about an engineer you mentored. What changed in how they worked?",
+    "rubric": "A concrete before and after, tailored approach (pairing, code review, stretch tasks, letting them own decisions), how progress was measured. Weak answers only say they were supportive."
+  },
+  {
+    "id": "beh-05",
+    "round": "behavioral",
+    "topic": "Incident ownership",
+    "kind": "behavioral",
+    "prompt": "Describe a production incident on the frontend that you owned. How did you handle it?",
+    "rubric": "Detection (monitoring, user reports), mitigation first (rollback, feature flag), root cause, communication with stakeholders, blameless postmortem, and preventive changes such as tests, alerts or release process. Takes ownership without blame."
+  },
+  {
+    "id": "beh-06",
+    "round": "behavioral",
+    "topic": "AI-assisted engineering",
+    "kind": "behavioral",
+    "prompt": "How do you use AI coding assistants in your day-to-day work, and how do you review code they generate?",
+    "rubric": "Uses AI for well-scoped tasks (boilerplate, tests, exploration), reviews output critically for subtle bugs, security issues, accessibility and performance, verifies with tests, does not paste secrets, and helps set team guidelines. Many 2026 interview loops now judge whether candidates catch the AI's mistakes. Red flag: accepts output without understanding it."
+  },
+  {
+    "id": "beh-07",
+    "round": "behavioral",
+    "topic": "Delivery under ambiguity",
+    "kind": "behavioral",
+    "prompt": "Tell me about a time you had to deliver a feature under a tight deadline with unclear requirements.",
+    "rubric": "Clarifies the must-haves, cuts scope deliberately, communicates risks early, protects the quality bar on critical paths, and follows up on the shortcuts taken."
+  },
+  {
+    "id": "beh-08",
+    "round": "behavioral",
+    "topic": "Raising the bar",
+    "kind": "behavioral",
+    "prompt": "How have you improved frontend quality across a team, beyond your own code?",
+    "rubric": "Examples: code review standards, design system adoption, lint and type rules, testing strategy, performance budgets in CI, documentation, onboarding. Shows influence without authority and measurable results."
+  }
+]

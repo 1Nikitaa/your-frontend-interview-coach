@@ -1,0 +1,6 @@
+# Never upload local secrets or build output. Production env vars live in Vercel.
+.env
+.env.*
+!.env.example
+node_modules
+.next

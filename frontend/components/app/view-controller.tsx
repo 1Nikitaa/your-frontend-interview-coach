@@ -1,0 +1,116 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { useTheme } from 'next-themes';
+import { AnimatePresence, motion } from 'motion/react';
+import { toast } from 'sonner';
+import { useAgent, useSessionContext } from '@livekit/components-react';
+import { AgentSessionView_01 } from '@/components/agents-ui/blocks/agent-session-view-01';
+import { InterviewPanel } from '@/components/app/interview-panel';
+import type { TurnstileHandle } from '@/components/app/turnstile-widget';
+import { WelcomeView } from '@/components/app/welcome-view';
+import type { InterviewSetup } from '@/lib/interview';
+
+const VIEW_MOTION_PROPS = {
+  variants: {
+    visible: { opacity: 1 },
+    hidden: { opacity: 0 },
+  },
+  initial: 'hidden',
+  animate: 'visible',
+  exit: 'hidden',
+  transition: { duration: 0.5, ease: 'linear' },
+} as const;
+
+interface ViewControllerProps {
+  setup: InterviewSetup;
+  onSetupChange: (setup: InterviewSetup) => void;
+  turnstileSiteKey: string;
+  turnstileToken: string;
+  onTurnstileToken: (token: string) => void;
+}
+
+export function ViewController({
+  setup,
+  onSetupChange,
+  turnstileSiteKey,
+  turnstileToken,
+  onTurnstileToken,
+}: ViewControllerProps) {
+  const { isConnected, start } = useSessionContext();
+  const agent = useAgent();
+  const { resolvedTheme } = useTheme();
+  const turnstile = useRef<TurnstileHandle>(null);
+  const [isStarting, setIsStarting] = useState(false);
+
+  const handleStart = async () => {
+    setIsStarting(true);
+    try {
+      await start();
+    } catch (error) {
+      toast.error('Could not start the interview', {
+        description: error instanceof Error ? error.message : 'Please try again.',
+      });
+    } finally {
+      // Each bot-check token works once; get a fresh one for the next attempt.
+      turnstile.current?.reset();
+      setIsStarting(false);
+    }
+  };
+
+  return (
+    <AnimatePresence mode="wait">
+      {!isConnected && (
+        <motion.div key="welcome" {...VIEW_MOTION_PROPS}>
+          <WelcomeView
+            setup={setup}
+            onSetupChange={onSetupChange}
+            onStartCall={handleStart}
+            isStarting={isStarting}
+            turnstileRef={turnstile}
+            turnstileSiteKey={turnstileSiteKey}
+            turnstileToken={turnstileToken}
+            onTurnstileToken={onTurnstileToken}
+          />
+        </motion.div>
+      )}
+
+      {isConnected && (
+        <motion.div
+          key="session-view"
+          {...VIEW_MOTION_PROPS}
+          className="fixed inset-0 flex flex-col lg:flex-row"
+        >
+          {/* Interview: round progress, the current question, then the scorecard */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-20 pb-8 md:px-10 lg:px-14">
+            <InterviewPanel className="mx-auto max-w-3xl" />
+          </div>
+
+          {/* Interviewer: Simli avatar video (or a voice visualizer), transcript and call controls.
+              The starter block shows the avatar automatically when it publishes video. */}
+          <aside
+            aria-label="Interviewer"
+            className="border-border h-[48svh] shrink-0 border-t lg:h-auto lg:w-[32rem] lg:border-t-0 lg:border-l"
+          >
+            <AgentSessionView_01
+              preConnectMessage={
+                agent.isConnected ? 'Maya is listening' : 'Waiting for your interviewer'
+              }
+              controls={{
+                leave: true,
+                microphone: true,
+                chat: true,
+                // The interviewer only listens, so the candidate's camera isn't used.
+                camera: false,
+                screenShare: false,
+              }}
+              isPreConnectBufferEnabled={true}
+              themeMode={resolvedTheme === 'dark' ? 'dark' : 'light'}
+              className="h-full"
+            />
+          </aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

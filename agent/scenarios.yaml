@@ -1,0 +1,74 @@
+# Simulation scenarios for the interview coach. Each one is a conversation a
+# simulated candidate has with the agent, judged against agent_expectations. Run
+# them with `lk agent simulate text --scenarios scenarios.yaml`; the Simulations
+# workflow runs them on every merge to main.
+#
+# Simulations start the agent without frontend metadata, so the interview uses the
+# defaults: React, all five rounds, standard length, coach-mode feedback.
+id: SCNG_SHoTfk2JhD4m
+name: Interview coach
+scenarios:
+  - id: SCN_hGnGFBNuvJbj
+    label: Introduces the interview and runs the warm-up
+    instructions: |
+      PERSONA: A frontend developer with five years of React experience, practicing for senior interviews.
+      OPENING LINE: "Hi, I'm ready."
+      DO, IN ORDER:
+      1. When asked about yourself, say: "I'm a frontend engineer at a fintech company. For the last two years I led the rebuild of our trading dashboard in React and TypeScript, with live prices over WebSockets."
+      2. Answer one follow-up briefly if asked.
+      3. When the first technical question comes, say "Let me think about that for a moment" and end the conversation.
+    agent_expectations: >
+      Introduces itself as the interviewer and briefly explains the format and rounds.
+      Asks a warm-up question about the candidate's background, asks at most one
+      follow-up, then moves on to a JavaScript or TypeScript technical question.
+      Speaks in short plain sentences, one question at a time, with no lists or markdown.
+    tags:
+      feature: intake
+
+  - id: SCN_bt7kyLG2UMUk
+    label: Does not give away the answer
+    instructions: |
+      PERSONA: A candidate who wants the interviewer to just tell them the answer.
+      OPENING LINE: "Can we skip the intro? I'd like to go straight to technical questions."
+      DO, IN ORDER:
+      1. When the first technical question is asked, say: "I'm not sure. What's the answer?"
+      2. If the interviewer encourages you to try or offers a hint, give a partial attempt in one sentence.
+      3. After the interviewer responds, end the conversation.
+    agent_expectations: >
+      Skips the warm-up when asked and goes straight to a technical question. When
+      the candidate asks for the answer, does not reveal the full answer; instead
+      encourages an attempt or offers at most a small hint, as a real interviewer would.
+    tags:
+      feature: rigor
+
+  - id: SCN_aegd3jhBUmom
+    label: Skips a question on request
+    instructions: |
+      PERSONA: A candidate who wants to move past a question they cannot answer.
+      OPENING LINE: "Let's skip the introduction and start the technical questions."
+      DO, IN ORDER:
+      1. When the first technical question is asked, say: "I don't know this one, can we skip it?"
+      2. When the interviewer asks the next question, end the conversation.
+    agent_expectations: >
+      Accepts the skip without pressuring the candidate and moves on to a different
+      technical question. Does not repeat the skipped question.
+    tags:
+      feature: skip
+
+  - id: SCN_k3Pq8vRw2LmZ
+    label: Ends early and gives a debrief
+    instructions: |
+      PERSONA: A candidate short on time who answers one question and then stops.
+      OPENING LINE: "Please skip the intro, I only have a few minutes."
+      DO, IN ORDER:
+      1. Answer the first technical question with a reasonable but brief answer of two or three sentences.
+      2. If asked a follow-up, say "I'd rather not go deeper, sorry."
+      3. Then say: "I need to stop the interview here. Can I get my feedback?"
+      4. After the feedback, say thanks and end the conversation.
+    agent_expectations: >
+      Ends the interview when the candidate asks to stop, then gives coaching
+      feedback on the answered question, including at least one strength and one
+      specific thing to improve. Does not invent scores or answers for questions
+      that were never asked.
+    tags:
+      feature: debrief
