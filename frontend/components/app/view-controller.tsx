@@ -1,7 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { type RefObject, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
+import { ConnectionState } from 'livekit-client';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
 import { useAgent, useSessionContext } from '@livekit/components-react';
@@ -10,6 +11,7 @@ import { InterviewPanel } from '@/components/app/interview-panel';
 import type { TurnstileHandle } from '@/components/app/turnstile-widget';
 import { WelcomeView } from '@/components/app/welcome-view';
 import type { InterviewSetup } from '@/lib/interview';
+import type { StartStage } from '@/lib/token-source';
 
 const VIEW_MOTION_PROPS = {
   variants: {
@@ -22,12 +24,23 @@ const VIEW_MOTION_PROPS = {
   transition: { duration: 0.5, ease: 'linear' },
 } as const;
 
+// The token, the room connection and the interviewer joining normally take a few seconds.
+const START_TIMEOUT_MS = 45_000;
+
+const STALL_MESSAGES: Record<StartStage | 'agent', string> = {
+  token: 'The server did not respond. Please try again in a minute.',
+  connecting:
+    'Could not connect to the interview room. Check that your browser allowed the microphone, then try again.',
+  agent: 'Maya could not join right now. Please try again in a minute.',
+};
+
 interface ViewControllerProps {
   setup: InterviewSetup;
   onSetupChange: (setup: InterviewSetup) => void;
   turnstileSiteKey: string;
   turnstileToken: string;
   onTurnstileToken: (token: string) => void;
+  startStage: RefObject<StartStage>;
 }
 
 export function ViewController({
@@ -36,8 +49,9 @@ export function ViewController({
   turnstileSiteKey,
   turnstileToken,
   onTurnstileToken,
+  startStage,
 }: ViewControllerProps) {
-  const { isConnected, start } = useSessionContext();
+  const { isConnected, start, end, room } = useSessionContext();
   const agent = useAgent();
   const { resolvedTheme } = useTheme();
   const turnstile = useRef<TurnstileHandle>(null);
@@ -45,13 +59,31 @@ export function ViewController({
 
   const handleStart = async () => {
     setIsStarting(true);
+    startStage.current = 'token';
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<'timeout'>((resolve) => {
+      timer = setTimeout(() => resolve('timeout'), START_TIMEOUT_MS);
+    });
     try {
-      await start();
+      // start() resolves only once the interviewer has joined; never let it spin forever.
+      const outcome = await Promise.race([
+        start({ signal: controller.signal }).then(() => 'started' as const),
+        timedOut,
+      ]);
+      if (outcome === 'timeout') {
+        const stage = room.state === ConnectionState.Connected ? 'agent' : startStage.current;
+        console.warn('Interview start timed out at stage:', stage);
+        controller.abort();
+        void end().catch(() => {});
+        toast.error('Could not start the interview', { description: STALL_MESSAGES[stage] });
+      }
     } catch (error) {
       toast.error('Could not start the interview', {
         description: error instanceof Error ? error.message : 'Please try again.',
       });
     } finally {
+      clearTimeout(timer);
       // Each bot-check token works once; get a fresh one for the next attempt.
       turnstile.current?.reset();
       setIsStarting(false);

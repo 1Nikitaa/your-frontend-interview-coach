@@ -93,6 +93,7 @@ async function verifyTurnstile(token: unknown, remoteip: string | undefined): Pr
     success?: boolean;
     action?: string;
     hostname?: string;
+    'error-codes'?: string[];
     metadata?: { result_with_testing_key?: boolean };
   };
   try {
@@ -106,17 +107,32 @@ async function verifyTurnstile(token: unknown, remoteip: string | undefined): Pr
         ...(remoteip ? { remoteip } : {}),
       }),
     });
-    if (!response.ok) return false;
+    if (!response.ok) {
+      console.warn('token refused: siteverify returned HTTP', response.status);
+      return false;
+    }
     result = await response.json();
-  } catch {
+  } catch (error) {
+    console.warn('token refused: siteverify unreachable', error);
     return false; // Network error or bad response: fail closed.
   }
 
-  if (result.success !== true) return false;
+  // Logged fields are Cloudflare's verdict only: never the token or the secret.
+  if (result.success !== true) {
+    console.warn('token refused: check failed', result['error-codes']);
+    return false;
+  }
   // Cloudflare's test keys report hostname "example.com" and no action. Accept them
   // only on a local development server, never in a deployed build.
   if (result.metadata?.result_with_testing_key) return IS_DEVELOPMENT;
-  return result.action === TURNSTILE_ACTION && EXPECTED_HOSTNAMES.has(result.hostname ?? '');
+  if (result.action !== TURNSTILE_ACTION || !EXPECTED_HOSTNAMES.has(result.hostname ?? '')) {
+    console.warn('token refused: unexpected action or hostname', {
+      action: result.action,
+      hostname: result.hostname,
+    });
+    return false;
+  }
+  return true;
 }
 
 export async function POST(req: Request) {
@@ -164,6 +180,7 @@ export async function POST(req: Request) {
     agents: [new RoomAgentDispatch({ agentName: AGENT_NAME, metadata: JSON.stringify(setup) })],
   });
 
+  console.info('token issued', { room: roomName, agent: AGENT_NAME, setup });
   const data: ConnectionDetails = {
     serverUrl: LIVEKIT_URL,
     roomName,

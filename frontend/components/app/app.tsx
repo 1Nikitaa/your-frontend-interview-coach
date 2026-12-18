@@ -10,7 +10,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { useAgentErrors } from '@/hooks/useAgentErrors';
 import { useDebugMode } from '@/hooks/useDebug';
 import { DEFAULT_SETUP, type InterviewSetup } from '@/lib/interview';
-import { InterviewTokenSource } from '@/lib/token-source';
+import { InterviewTokenSource, type StartStage } from '@/lib/token-source';
 
 const IN_DEVELOPMENT = process.env.NODE_ENV !== 'production';
 
@@ -35,11 +35,17 @@ export function App({ turnstileSiteKey }: AppProps) {
   const turnstileRef = useRef(turnstileToken);
   turnstileRef.current = turnstileToken;
 
+  // How far the current start attempt got, so a stalled start can say where it stalled.
+  const startStage = useRef<StartStage>('token');
+
   const [tokenSource] = useState(
     () =>
       new InterviewTokenSource(
         () => turnstileRef.current,
-        () => setupRef.current
+        () => setupRef.current,
+        (stage) => {
+          startStage.current = stage;
+        }
       )
   );
   // The server builds the agent dispatch itself; nothing about the agent comes from here.
@@ -55,6 +61,7 @@ export function App({ turnstileSiteKey }: AppProps) {
           turnstileSiteKey={turnstileSiteKey}
           turnstileToken={turnstileToken}
           onTurnstileToken={setTurnstileToken}
+          startStage={startStage}
         />
       </main>
       <StartAudioButton label="Start Audio" />
